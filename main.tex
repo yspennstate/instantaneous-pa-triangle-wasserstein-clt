@@ -1,0 +1,319 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\dw}{d_{\mathrm{W}}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\newcommand{\rise}[2]{#1^{\overline{#2}}}
+
+\title[Gaussian triangle limits for instantaneous preferential attachment]{Gaussian triangle limits for instantaneous affine preferential attachment: a sharp Wasserstein rate}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{05C80, 60F05, 60G42}
+\keywords{preferential attachment, instantaneous attachment, triangle counts, Wasserstein distance, Poisson coupling, Stein's method}
+
+\begin{document}
+
+\begin{abstract}
+Consider the instantaneous affine preferential attachment multigraph started from two vertices joined by $m \ge 2$ parallel edges, in which each arriving vertex chooses $m$ existing endpoints independently with probabilities proportional to their degrees plus a fixed offset $\delta > 0$, frozen prior to arrival. Counting triangles $T_n$ with edge multiplicity, we prove that $\mathbb{E} T_n = \kappa \log n + c_{m, \delta} + O(n^{2\beta - 1}\log n)$ and $\operatorname{Var}(T_n) = \kappa \log n + O(\sqrt{\log n})$ with an explicit $\kappa > 0$, that $d_{\mathrm{W}}(T_n, \operatorname{Poi}(\mathbb{E} T_n)) = O(1)$, and that the variance-standardized triangle count converges to a standard normal variable in Wasserstein distance at the sharp order $\Theta((\log n)^{-1/2})$, resolving Conjecture~8.2 of Dey and Terlov (2026) in the positive-offset regime. The proof combines exact rising-factorial moment recurrences, a nilpotent $L^2$ compensator bound, an adapted random-clock Poisson coupling, and a lattice lower bound.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Start with the multigraph $G_2$ consisting of vertices $1, 2$ joined by $m \ge 2$ parallel edges, and fix a positive affine offset $\delta > 0$. Set
+\[
+a = 2 m + \delta, \qquad b = m + \delta, \qquad \beta = \frac{m}{a} \in \Bigl(0, \frac{1}{2}\Bigr), \qquad W_t = \sum_{i = 1}^t w_i = a t - 2 m,
+\]
+where $w_i = d_i(t) + \delta$ is the weight of vertex $i$ in $G_t$. Given the history $\F_t$ through time $t$, the new vertex $t + 1$ draws $m$ endpoints independently from $\{1, \dots, t\}$ with probabilities $w_i / W_t$ frozen at time $t$. Hence the endpoint-multiplicity vector $X = (X_1, \dots, X_t)$ has conditional multinomial distribution $\operatorname{Mult}(m; w_1/W_t, \dots, w_t/W_t)$, updating old weights to $w_i + X_i$ and creating vertex $t + 1$ with weight $b$. Writing $A_{ij} = A_{ji}$ for the edge multiplicity between $i$ and $j$ (with $A_{ii} = 0$), let
+\[
+T_n = \sum_{1 \le i < j < k \le n} A_{ij} A_{ik} A_{jk}, \qquad \lambda_n = \E T_n, \qquad \sigma_n^2 = \Var(T_n)
+\]
+be the multiplicity-weighted triangle count, its mean, and its variance. Write the $1$-Wasserstein distance between random variables $U$ and $V$ as
+\[
+\dw(U, V) = \sup_{\operatorname{Lip}(f) \le 1} \bigl|\E f(U) - \E f(V)\bigr|.
+\]
+
+Dey and Terlov~\cite[Theorem~1.3(i)]{DT2026} established a normal approximation at Wasserstein rate $O((\log n)^{-1/2})$ for triangle counts in the sequential preferential attachment model (where degrees update between each of the $m$ slots), while leaving sharpness open (\cite[Remark~1.5]{DT2026}) and conjecturing the same variance-normalized $O((\log n)^{-1/2})$ Wasserstein rate for the instantaneous-attachment model in~\cite[Section~8.2, Conjecture~8.2]{DT2026}. Earlier, Eggemann and Noble~\cite{EN2011} analyzed clustering expectations in a related collapsed-tree model without addressing fluctuations. Because instantaneous attachment lacks the exact sequential Beta urn decomposition of the sequential model, transferring sequential bounds directly is nontrivial. Here we develop a self-contained martingale and Poisson-coupling proof directly for the instantaneous model, establishing Conjecture~8.2 together with a matching $\Omega((\log n)^{-1/2})$ lattice lower bound.
+
+\begin{theorem}[Sharp Wasserstein Gaussian limit for instantaneous triangles]\label{thm:main}
+For every fixed integer $m \ge 2$ and real offset $\delta > 0$, define
+\begin{equation}\label{eq:kappa}
+\kappa = \frac{m^2(m - 1)(m + \delta)^2(m + \delta + 1)}{(2 m + \delta)\delta^2} > 0.
+\end{equation}
+There exists a finite constant $c_{m, \delta}$ such that, as $n \to \infty$,
+\begin{align}
+\lambda_n &= \kappa \log n + c_{m, \delta} + O\bigl(n^{2\beta - 1} \log n\bigr), \label{eq:mean} \\
+\sigma_n^2 &= \kappa \log n + O\bigl(\sqrt{\log n}\bigr), \label{eq:var} \\
+\dw(T_n, P_n) &= O(1), \qquad P_n \sim \Poi(\lambda_n). \label{eq:pois}
+\end{align}
+Consequently, for $Z \sim N(0, 1)$,
+\begin{equation}\label{eq:sharp}
+\dw\Bigl(\frac{T_n - \lambda_n}{\sigma_n}, Z\Bigr) = \Theta\bigl((\log n)^{-1/2}\bigr),
+\end{equation}
+with the explicit finite-$n$ lower bound ($n \ge 3$)
+\begin{equation}\label{eq:lattice}
+\dw\Bigl(\frac{T_n - \lambda_n}{\sigma_n}, Z\Bigr) \ge \frac{1 - e^{-2\pi^2 \sigma_n^2}}{4 \sigma_n}.
+\end{equation}
+\end{theorem}
+
+Intuitively, why does the triangle count $T_n$ stay within $O(1)$ unnormalized Wasserstein distance of a Poisson variable $P_n \sim \Poi(\lambda_n)$ despite the long-range degree dependence of preferential attachment? At step $t$, the conditional triangle increment $Y_t = T_{t + 1} - T_t$ has conditional mean $\mu_t = \fall{m}{2} H_t / W_t^2$, where $H_t = \sum_{i < j} A_{ij} w_i w_j$ tracks the weighted edge sum. Because $0 < \beta = m / (2 m + \delta) < 1/2$, the rising-factorial moments $\E\sum_i \rise{w_i}{r}$ grow at most like $t^{\max(1, r \beta)}$ (Lemma~\ref{lem:factorial}), forcing the innovations of $(S_t, H_t)$ to grow strictly slower than $t$, so the compensator $C_n = \sum_{t = 2}^{n - 1} \mu_t$ fluctuates only by $O(1)$ in $L^2$ around $\lambda_n$ (Lemma~\ref{lem:L2}) while multi-triangle steps $\sum_t \E[Y_t(Y_t - 1)]$ and squared drifts $\sum_t \E \mu_t^2$ are both summable (Lemma~\ref{lem:summable}). Embedding the indicators $I_t = \mathbf{1}_{\{Y_t > 0\}}$ inside a rate-$1$ Poisson process at adapted stopping times $A_t = A_{t - 1} + p_t$ via optional sampling (Lemma~\ref{lem:coupling}) immediately gives $\dw(T_n, P_n) = O(1)$, which after dividing by $\sigma_n \sim \sqrt{\kappa \log n}$ gives the $O((\log n)^{-1/2})$ upper bound—matched from below by the $1$-Lipschitz distance to the shifted integer lattice $\sigma_n^{-1}(\mathbb{Z} - \lambda_n)$. Table~\ref{tab:notation} summarizes the notation.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of notation (implicit constants may depend on fixed $m, \delta$).}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{.26\textwidth}p{.68\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$m, \delta, G_t, \F_t$ & Edges per step ($m \ge 2$), positive offset, multigraph at size $t$, and history \\
+$a, b, \beta, W_t$ & $2 m + \delta$, $m + \delta$, $m / a \in (0, 1/2)$, and total weight $a t - 2 m$ \\
+$w_i, A_{ij}, X_i$ & Weight $d_i(t) + \delta$, edge multiplicity, and multinomial endpoint counts \\
+$T_n, Y_t, \mu_t, C_n$ & Triangle count, increment $T_{t + 1} - T_t$, $\E[Y_t \mid \F_t]$, and compensator $\sum \mu_t$ \\
+$\lambda_n, \sigma_n^2, \kappa$ & Mean $\E T_n$, variance $\Var(T_n)$, and logarithmic coefficient~\eqref{eq:kappa} \\
+$\fall{x}{r}, F_r(x) = \rise{x}{r}$ & Falling factorial $x(x - 1)\cdots(x - r + 1)$ and rising factorial $x(x + 1)\cdots(x + r - 1)$ \\
+$S_t, P_{r, t}, H_t, K_t$ & $\sum_i w_i^2$, $\sum_i w_i^r$, $\sum_{i < j} A_{ij} w_i w_j$, and $\sum_{i < j} A_{ij} F_2(w_i) F_2(w_j)$ \\
+$Q_t, L_i, J_t$ & $\sum_{i < j} A_{ij}(A_{ij} - 1) w_i w_j$, $\sum_j A_{ij} w_j$, and $\sum_i w_i L_i^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact conditional identities and moment recurrences}\label{sec:moments}
+
+Throughout this section, right-hand sides are evaluated at time $t$, with $W = W_t$ and $c = \fall{m}{2} = m(m - 1)$. For $X \sim \operatorname{Mult}(m; (w_i / W)_{i \le t})$, the multinomial factorial moment identity reads
+\begin{equation}\label{eq:multi}
+\E\Bigl(\prod_i \fall{X_i}{r_i} \;\Big|\; \F_t\Bigr) = \fall{m}{\sum_i r_i} \prod_i \Bigl(\frac{w_i}{W}\Bigr)^{r_i}.
+\end{equation}
+From $Y_t = \sum_{i < j} A_{ij} X_i X_j \le m \binom{m}{2}$, $S_{t + 1} = S_t + 2 \sum_i w_i X_i + \sum_i X_i^2 + b^2$, and $H_{t + 1} - H_t = \sum_i X_i L_i + Y_t + b \sum_i X_i(w_i + X_i)$, applying~\eqref{eq:multi} gives the exact drifts
+\begin{equation}\label{eq:drifts}
+\begin{split}
+\mu_t &= \frac{c H_t}{W^2}, \qquad r_t = 1 + \frac{2 m}{W} + \frac{c}{W^2}, \qquad c_t = b\Bigl(\frac{m}{W} + \frac{c}{W^2}\Bigr), \\
+\E[S_{t + 1} \mid \F_t] &= r_t S_t + m + b^2, \qquad \E[H_{t + 1} \mid \F_t] = r_t H_t + c_t S_t + b m,
+\end{split}
+\end{equation}
+with $S_2 = 2 b^2$ and $H_2 = m b^2$. Writing $Y_t = \sum_{u < v} A_{V_u V_v}$ in terms of i.i.d.\ endpoint draws $V_1, \dots, V_m$ and expanding $Y_t^2 - Y_t$ by shared-label counts (and similarly using $X_i \fall{X_i}{2} = \fall{X_i}{3} + 2 \fall{X_i}{2}$ for new multiple edges in $Q_{t + 1}$) gives
+\begin{align}
+\E\bigl[Y_t(Y_t - 1) \mid \F_t\bigr] &= \frac{c Q_t}{W^2} + \frac{\fall{m}{3} J_t}{W^3} + \frac{\fall{m}{4} H_t^2}{W^4}, \label{eq:Yfactorial} \\
+\E[Q_{t + 1} \mid \F_t] &= r_t Q_t + \frac{b c(P_{3, t} + 2 S_t)}{W^2} + \frac{b \fall{m}{3} P_{3, t}}{W^3}. \label{eq:Q}
+\end{align}
+
+Note that any positive multiplier sequence $u_t = 1 + \gamma / t + O(t^{-2})$ ($\gamma > 0$) satisfies $\prod_{t = s}^{n - 1} u_t \le C (n / s)^\gamma$ ($2 \le s < n$); hence a linear recursion $v_{t + 1} \le u_t v_t + f_t$ obeys $v_n \le C((n + n^\gamma)(1 + \log n))$ for bounded $f_t$, and $v_n = O(n^q)$ for every $q > \max(\gamma, \eta)$ whenever $f_t = O(t^{\eta - 1})$.
+
+\begin{lemma}[Rising-factorial degree and edge moments]\label{lem:factorial}
+For every fixed integer $r \ge 1$,
+\begin{equation}\label{eq:Pr}
+\E \sum_{i = 1}^t F_r(w_i) \le C_r (t + t^{r \beta})(1 + \log t).
+\end{equation}
+Moreover, for every $q > \max(1, 4\beta)$, $\E K_t = O(t^q)$.
+\end{lemma}
+
+\begin{proof}
+By the discrete Vandermonde identity $F_r(w + x) = \sum_{k = 0}^r \binom{r}{k} (F_r(w) / F_k(w)) \fall{x}{k}$ together with $w^k / F_k(w) \le 1$ and~\eqref{eq:multi},
+\[
+\E\Bigl(\frac{F_r(w_i + X_i)}{F_r(w_i)} \;\Big|\; \F_t\Bigr) \le 1 + \frac{r m}{W} + \frac{C_{r, m}}{W^2}.
+\]
+Summing over $i \le t$ and adding $F_r(b)$ proves~\eqref{eq:Pr} because $r m / W_t = r \beta / t + O(t^{-2})$. For distinct $i, j$, the joint multinomial identity~\eqref{eq:multi} similarly yields
+\begin{equation}\label{eq:mixed}
+\E\Bigl(\frac{F_2(w_i + X_i) F_2(w_j + X_j)}{F_2(w_i) F_2(w_j)} \;\Big|\; \F_t\Bigr) \le 1 + \frac{4 m}{W} + \frac{C_m}{W^2}.
+\end{equation}
+New edges contribute $F_2(b) \sum_i X_i F_2(w_i + X_i)$, whose conditional expectation is bounded by $C W^{-1} \sum_i F_3(w_i)$ (as $w_i \ge b$ and $X_i \le m$). Since $\E \sum_i F_3(w_i) = O(t^{\max(1, 3\beta)}(1 + \log t))$ and $3 \beta < 4 \beta$, the product comparison yields $\E K_t = O(t^q)$ for every $q > \max(1, 4 \beta)$.
+\end{proof}
+
+\begin{lemma}[Leading means]\label{lem:means}
+Setting $s = a(m + b^2) / \delta$ and $h = a m b^2(b + 1) / \delta^2$, we have $\E S_t = s t + O(t^{2 \beta})$ and $\E H_t = h t + O(t^{2 \beta} \log t)$. Consequently~\eqref{eq:mean} holds with $\kappa = c h / a^2$ given by~\eqref{eq:kappa}.
+\end{lemma}
+
+\begin{proof}
+Since $r_t = 1 + 2\beta / t + O(t^{-2})$, $c_t = b m / (a t) + O(t^{-2})$, $(1 - 2\beta) s = m + b^2$, and $(1 - 2\beta) h = b m(s / a + 1)$, substituting $s t$ and $h t$ into~\eqref{eq:drifts} leaves residuals $O(t^{-1})$ and $O(t^{2 \beta - 1}) + O(t^{-1})$, respectively. Product comparison yields the bounds on $\E S_t$ and $\E H_t$. Then $\E Y_t = c \E H_t / W_t^2 = \kappa / t + O(t^{2 \beta - 2} \log t)$; summing over $t = 2, \dots, n - 1$ proves~\eqref{eq:mean} since $2 \beta - 2 < -1$.
+\end{proof}
+
+\begin{lemma}[Compensator $L^2$ boundedness]\label{lem:L2}
+For every exponent $\rho \in (\max(1/2, 2 \beta), 1)$,
+\[
+\|S_t - \E S_t\|_2 + \|H_t - \E H_t\|_2 = O(t^\rho).
+\]
+In particular, $\sup_n \|C_n - \lambda_n\|_2 < \infty$.
+\end{lemma}
+
+\begin{proof}
+By Cauchy--Schwarz and $d_i \le w_i$, we obtain
+\[
+J_t = \sum_{i = 1}^t w_i \Bigl(\sum_{j = 1}^t A_{ij} w_j\Bigr)^{\!2}
+\le \sum_{i = 1}^t w_i d_i \sum_{j = 1}^t A_{ij} w_j^2
+\le 2 \sum_{1 \le i < j \le t} A_{ij} w_i^2 w_j^2
+\le 2 K_t.
+\]
+Combining $(\sum_i X_i L_i)^2 \le m \sum_i X_i L_i^2$, $(\sum_i X_i w_i)^2 \le m \sum_i X_i w_i^2$, and $Y_t \le m \binom{m}{2}$ shows that the centered innovations $\xi_{t + 1} = S_{t + 1} - \E[S_{t + 1} \mid \F_t]$ and $\zeta_{t + 1} = H_{t + 1} - \E[H_{t + 1} \mid \F_t]$ satisfy $\E[\xi_{t + 1}^2 + \zeta_{t + 1}^2 \mid \F_t] \le C(1 + (J_t + P_{3, t}) / W_t)$. Choosing $q \in (\max(1, 4\beta), 2\rho)$ in Lemma~\ref{lem:factorial} gives $\E[\xi_{t + 1}^2 + \zeta_{t + 1}^2] \le C t^{2 \rho - 1}$.
+
+The centered vector $U_t = (S_t - \E S_t, H_t - \E H_t)^{\mathsf{T}}$ satisfies $U_{t + 1} = B_t U_t + \varepsilon_{t + 1}$ with $B_t = r_t(I + (c_t / r_t) N)$ ($N_{21} = 1$, $N^2 = 0$), so $\|\prod_{t = s}^{n - 1} B_t\| \le C(n / s)^{2\beta}(1 + \log(n / s))$. By $L^2$-orthogonality of martingale innovations and $2 \rho - 4 \beta > 0$,
+\[
+\E\|U_n\|^2 \le C \sum_{t = 2}^{n - 1} (n / t)^{4 \beta}\bigl(1 + \log(n / t)\bigr)^2 t^{2 \rho - 1} \le C' n^{2 \rho}.
+\]
+Minkowski's inequality then yields $\|C_n - \lambda_n\|_2 \le \sum_{t = 2}^{n - 1} c W_t^{-2} \|H_t - \E H_t\|_2 \le C \sum_{t = 2}^\infty t^{\rho - 2} < \infty$.
+\end{proof}
+
+\begin{lemma}[Summable batch and squared-drift errors]\label{lem:summable}
+Both series $D := \sum_{t = 2}^\infty \E[Y_t(Y_t - 1)]$ and $V := \sum_{t = 2}^\infty \E \mu_t^2$ are finite.
+\end{lemma}
+
+\begin{proof}
+In~\eqref{eq:Q}, dividing the forcing terms by $t^{2 \beta}$ produces $O((t^{-1 - 2\beta} + t^{\beta - 2})(1 + \log t))$, which is summable for $0 < \beta < 1/2$, yielding $\E Q_t = O(t^{2 \beta})$. By Lemmas~\ref{lem:means} and~\ref{lem:L2}, $\E H_t^2 = O(t^2)$, so $\E \mu_t^2 = c^2 \E H_t^2 / W_t^4 = O(t^{-2})$ is summable. Picking $q \in (\max(1, 4\beta), 2)$ in~\eqref{eq:Yfactorial} gives $\E[Y_t(Y_t - 1)] \le C(t^{2 \beta - 2} + t^{q - 3} + t^{-2})$, which is summable because $2 \beta - 2 < -1$ and $q - 3 < -1$.
+\end{proof}
+
+\section{Random-clock Poisson coupling and proof of Theorem~\ref{thm:main}}\label{sec:coupling}
+
+\begin{lemma}[Adapted random-clock Poisson coupling]\label{lem:coupling}
+Let $Y_1, \dots, Y_N$ be adapted nonnegative integer increments of a finite-state process with $\mu_j = \E[Y_j \mid \F_{j - 1}]$, $S = \sum_{j = 1}^N Y_j$, $C = \sum_{j = 1}^N \mu_j$, and $\lambda = \E S$. For $P \sim \Poi(\lambda)$,
+\begin{equation}\label{eq:generic}
+\dw(S, P) \le \E|C - \lambda| + \sum_{j = 1}^N \E\bigl[Y_j(Y_j - 1)\bigr] + \sum_{j = 1}^N \E \mu_j^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $I_j = \mathbf{1}_{\{Y_j > 0\}}$ and $p_j = \E[I_j \mid \F_{j - 1}] \le \mu_j$. On a probability space carrying a rate-$1$ Poisson process $N(\cdot)$ and fresh independent auxiliary uniforms, build the process sequentially: set $A_0 = 0$; given the state through step $j - 1$, set $A_j = A_{j - 1} + p_j$ and $K_j = N(A_j) - N(A_{j - 1})$. By the strong Markov property at the bounded stopping time $A_{j - 1} \le N$, $K_j \sim \Poi(p_j)$ given the past. Define $I_j = 1$ whenever $K_j \ge 1$, and when $K_j = 0$ set $I_j = 1$ with probability $(p_j - 1 + e^{-p_j}) / e^{-p_j} \in [0, 1]$ using fresh randomness; then $I_j$ has exact conditional law $\operatorname{Bernoulli}(p_j)$ and
+\[
+\E\bigl[|I_j - K_j| \;\big|\; \F_{j - 1}\bigr] = 2(p_j - 1 + e^{-p_j}) \le p_j^2.
+\]
+Complete step $j$'s state from its exact conditional distribution given the past and $I_j$. Thus $\E\bigl|\sum_j I_j - N(A_N)\bigr| \le \sum_j \E p_j^2$. Because $\min(A_N, \lambda)$ and $\max(A_N, \lambda)$ are bounded stopping times and $N(t) - t$ is a martingale with $N(t)$ nondecreasing, optional sampling gives $\E|N(A_N) - N(\lambda)| = \E|A_N - \lambda|$ (with no independence assumption between $A_N$ and $N(\cdot)$). Finally, setting $R = \sum_j \E[Y_j - I_j] \le \frac{1}{2} \sum_j \E[Y_j(Y_j - 1)]$ (via $y - \mathbf{1}_{y > 0} \le y(y - 1) / 2$) and noting $C - A_N = \sum_j (\mu_j - p_j) \ge 0$, we obtain $\E|A_N - \lambda| \le \E|C - \lambda| + R$ and
+\[
+\dw\bigl(S, N(\lambda)\bigr) \le \E|S - N(\lambda)| \le 2 R + \sum_{j = 1}^N \E p_j^2 + \E|C - \lambda|,
+\]
+yielding~\eqref{eq:generic} since $p_j \le \mu_j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Applying Lemma~\ref{lem:coupling} to $Y_2, \dots, Y_{n - 1}$ together with Lemmas~\ref{lem:L2} and~\ref{lem:summable} gives $\dw(T_n, P_n) = O(1)$, proving~\eqref{eq:pois}. Decomposing $T_n - \lambda_n = M_n + R_n$ where $M_n = \sum_{t = 2}^{n - 1}(Y_t - \mu_t)$ and $R_n = C_n - \lambda_n$, orthogonality gives $\E M_n^2 = \sum_t \E[Y_t^2 - \mu_t^2] = \lambda_n + D - V = \lambda_n + O(1)$ while $\sup_n \E R_n^2 < \infty$; Cauchy--Schwarz yields $|\sigma_n^2 - \lambda_n| = O(\sqrt{\lambda_n} + 1)$, proving~\eqref{eq:var} and $|\sigma_n - \sqrt{\lambda_n}| = O(1)$.
+
+For $P \sim \Poi(\lambda)$ and $Z \sim N(0, 1)$, standard Stein's method (e.g.~\cite[Appendix~B]{LP2017}: solving $f'(x) - x f(x) = g(x) - \E g(Z)$ for smooth $1$-Lipschitz $g$ yields $\|f''\|_\infty \le 2$, and Poisson integration by parts gives $\E[U f(U)] = \sqrt{\lambda}\, \E[f(U + \lambda^{-1/2}) - f(U)]$ for $U = (P - \lambda) / \sqrt{\lambda}$) yields $\dw((P - \lambda) / \sqrt{\lambda}, Z) \le \lambda^{-1/2}$. Combining with~\eqref{eq:pois} and Cauchy--Schwarz gives the finite-$n$ upper bound
+\begin{equation}\label{eq:finite-upper}
+\dw\Bigl(\frac{T_n - \lambda_n}{\sigma_n}, Z\Bigr) \le \frac{\sqrt{\Var(C_n)} + D_n + V_n + 1 + \sqrt{2 / \pi}\, |\sqrt{\lambda_n} - \sigma_n|}{\sigma_n} = O\bigl((\log n)^{-1/2}\bigr),
+\end{equation}
+where $D_n = \sum_{t = 2}^{n - 1} \E[Y_t(Y_t - 1)]$ and $V_n = \sum_{t = 2}^{n - 1} \E \mu_t^2$.
+
+For the matching lower bound~\eqref{eq:lattice}, let $L = \alpha + h \mathbb{Z}$ ($h > 0$) and consider the $1$-Lipschitz function $f_L(x) = \operatorname{dist}(x, L)$, whose uniformly convergent Fourier series is
+\[
+f_L(x) = \frac{h}{4} - \frac{2 h}{\pi^2} \sum_{k \ge 1,\, k \text{ odd}} \frac{\cos(2\pi k(x - \alpha) / h)}{k^2}.
+\]
+Integrating termwise against $Z \sim N(0, 1)$ and using $\sum_{k \text{ odd}} k^{-2} = \pi^2 / 8$ yields
+\[
+\E f_L(Z) = \frac{h}{4} - \frac{2 h}{\pi^2} \sum_{k \ge 1,\, k \text{ odd}} \frac{e^{-2\pi^2 k^2 / h^2} \cos(2\pi k \alpha / h)}{k^2} \ge \frac{h}{4}\bigl(1 - e^{-2\pi^2 / h^2}\bigr).
+\]
+Since $U = (T_n - \lambda_n) / \sigma_n$ is supported on $L$ with $\alpha = -\lambda_n / \sigma_n$ and $h = 1 / \sigma_n$ (noting $\sigma_n > 0$ for all $n \ge 3$), $\E f_L(U) = 0$, proving~\eqref{eq:lattice} and hence~\eqref{eq:sharp}.
+\end{proof}
+
+\section{Exact checks, comparisons, and scope}\label{sec:checks}
+
+At $n = 3$, $X_1 \sim \operatorname{Bin}(m, 1/2)$ gives $T_3 = m X_1(m - X_1)$, $\E T_3 = m^2(m - 1) / 4$, and $\Var(T_3) = m^3(m - 1) / 8$ (e.g., $T_3 \in \{0, 2\}$ for $m = 2$, showing why $Q_t$ in~\eqref{eq:Yfactorial} cannot be dropped). Two standalone Python scripts archived in the public repository verify all finite identities and constants (strictly as numerical corroboration, not as proofs): \texttt{explore.py} enumerates full labeled multigraphs in exact rational arithmetic through $n = 6$ for $m = 2, \delta = 1$ (confirming $\E T_4 = 237/121$, $\Var(T_4) = 25385/14641$, $\E T_5 = 10943/3872$, and $\E T_6 = 12333445/3415104$), tests rising-factorial inequalities, checks the Bernoulli--Poisson coupling, and verifies the lattice Fourier integral; \texttt{audit.py} performs independent symbolic polynomial checks and adaptive Bernoulli-tree coupling tests.
+
+Figure~\ref{fig:constants} compares $\kappa$ in~\eqref{eq:kappa} against the printed sequential normalizing constant $\gamma_{\mathrm{DT}}^2$ in~\cite[Remark~1.4]{DT2026} (differing by the factor $m + \delta$); Figures~\ref{fig:compensator} and~\ref{fig:sandwich} illustrate 24,000 simulated instantaneous paths through $n = 10^4$ alongside the exact mean recurrence, finite batch-moment decay, and the Wasserstein sandwich~\eqref{eq:lattice}--\eqref{eq:finite-upper}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_instantaneous_vs_sequential_kappa.pdf}
+\caption{Exact comparison of the instantaneous triangle coefficient $\kappa$ in~\eqref{eq:kappa} with the printed sequential constant $\gamma_{\mathrm{DT}}^2$ of~\cite[Remark~1.4]{DT2026} across $0.2 \le \delta \le 4$ for $m \in \{2, 3, 4\}$ (ratio $\kappa / \gamma_{\mathrm{DT}}^2 = m + \delta$).}
+\label{fig:constants}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_compensator_l2_and_batch_errors.pdf}
+\caption{Monte Carlo diagnostics (24,000 paths through $n = 10^4$) and exact recurrences for $(m, \delta) \in \{(2, 1), (3, 1)\}$: (a)--(b) rescaled mean and sample variance approaching $1$; (c) sample compensator variance; (d) block averages of $\E[Y_t(Y_t - 1)]$ with the exact closed recurrence for $m = 2$.}
+\label{fig:compensator}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_sharp_wasserstein_sandwich.pdf}
+\caption{Log--log Wasserstein diagnostics for $(m, \delta) \in \{(2, 1), (3, 1)\}$: lattice lower expression~\eqref{eq:lattice}, empirical-law Wasserstein distance (with 64-resample bootstrap bands), and coupling upper expression~\eqref{eq:finite-upper}, compared with the unfitted reference slope $(\log n)^{-1/2}$.}
+\label{fig:sandwich}
+\end{figure}
+
+Theorem~\ref{thm:main} treats fixed $m \ge 2$ and $\delta > 0$. Open problems include tightening the variance error from $O(\sqrt{\log n})$ to $O(1)$, determining the exact leading constant in $\sqrt{\log n}\,\dw((T_n - \lambda_n)/\sigma_n, Z)$, proving a local limit theorem, and extending the instantaneous-model analysis to $\delta \le 0$ and longer cycles.
+
+\FloatBarrier
+
+\section*{Acknowledgements and funding}
+
+This paper builds directly on the triangle-count fluctuation framework and instantaneous-attachment conjecture of P.~S.~Dey and G.~Terlov~\cite{DT2026}, related clustering analysis by N.~Eggemann and S.~D.~Noble~\cite{EN2011}, and the classical Stein Poisson--normal bound recorded in G.~Last and M.~Penrose~\cite{LP2017}. While the logarithmic mean order and the sequential triangle CLT were known previously, the instantaneous rising-factorial moment bounds (Lemmas~\ref{lem:factorial}--\ref{lem:summable}), the nilpotent $L^2$ compensator estimate (Lemma~\ref{lem:L2}), the adapted random-clock Poisson coupling (Lemma~\ref{lem:coupling}), and the matching $\Theta((\log n)^{-1/2})$ Wasserstein bounds (Theorem~\ref{thm:main}) are new contributions of this work. Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/instantaneous-pa-triangle-wasserstein-clt}
+archive the LaTeX source, vector figures, and both standalone Python verification scripts (\texttt{explore.py} and \texttt{audit.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (including~\cite{DT2026,EN2011,LP2017}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 8 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample and boundary-case checks (including verifying non-Bernoulli triangle increments at $n = 3$ and the $m = 1$ degenerate boundary), exact-rational and symbolic Python scripts, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate shortcuts (such as treating the adapted Poisson clock as independent of the Poisson process or dropping the multiple-edge term $Q_t$) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources (published PDFs and arXiv preprints of~\cite{DT2026,EN2011,LP2017}), verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts using exact rational multigraph enumeration, symbolic polynomial expectation checks, and numerical integration across 600 cases of finite-state and parameter checks ($3 \le n \le 6$ exact enumerations, $2 \le m \le 5$, adaptive Bernoulli coupling trees, and 48000 illustrative Monte Carlo paths through $n \le 10^4$), re-deriving load-bearing numbers from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, notation table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{9}
+
+\bibitem{DT2026}
+P.~S.~Dey and G.~Terlov,
+\emph{Limiting distributions of triangle counts in linear preferential attachment models},
+arXiv:2605.28776v1, 2026.
+
+\bibitem{EN2011}
+N.~Eggemann and S.~D.~Noble,
+\emph{The clustering coefficient of a scale-free random graph},
+Discrete Appl. Math. \textbf{159} (2011), no.~10, 953--965, arXiv:0804.3032.
+
+\bibitem{LP2017}
+G.~Last and M.~Penrose,
+\emph{Lectures on the Poisson Process},
+Cambridge University Press, Cambridge, 2017, Appendix~B and Chapter~21.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
