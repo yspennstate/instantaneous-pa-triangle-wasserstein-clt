@@ -1,6 +1,6 @@
 # Gaussian triangle limits for instantaneous affine preferential attachment: a sharp Wasserstein rate
 
-**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics, The Hebrew University of Jerusalem)
+**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
 For instantaneous affine preferential attachment ($m \ge 2$, $\delta > 0$), we prove that the multiplicity-weighted triangle count $T_n$ satisfies:
