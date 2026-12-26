@@ -11,7 +11,7 @@ For instantaneous affine preferential attachment ($m \ge 2$, $\delta > 0$), we p
 - Sharp normal approximation rate $d_{\mathrm{W}}((T_n - \mathbb{E} T_n) / \sqrt{\operatorname{Var}(T_n)}, Z) = \Theta((\log n)^{-1/2})$, resolving Conjecture 8.2 of Dey and Terlov (2026) in the positive-offset regime.
 
 ## Contents
-- `main.tex`, `main.pdf` — manuscript source and compiled PDF
+- `main.tex`, [`main.pdf`](main.pdf) — manuscript source and compiled PDF
 - `figures/` — three vector PDF figures
 - `explore.py`, `audit.py` — standalone exact-rational multigraph enumeration and symbolic/coupling verification scripts
 - `LICENSE`, `SHA256SUMS`
